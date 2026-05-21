@@ -3,7 +3,10 @@ package com.harshit.database.domain.entities;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Data
+import java.util.List;
+
+@Getter
+@Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -13,13 +16,18 @@ import lombok.*;
 public class AuthorEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "author_id_seq")
-//    @Setter(AccessLevel.NONE)
+    @SequenceGenerator(name = "author_id_seq_gen", sequenceName = "author_id_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "author_id_seq_gen")
     private Long id;
 
     private String name;
 
     private Integer age;
 
+
+// Optional: If you want to see an Author's books, you would add this.
+    // Notice the cascade is here, so deleting an author deletes their books.
+    @OneToMany(mappedBy = "authorEntity", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<BookEntity> books;
 
 }

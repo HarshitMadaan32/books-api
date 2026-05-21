@@ -1,16 +1,15 @@
 package com.harshit.database.controllers;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.harshit.database.TestDataUtil;
 import com.harshit.database.domain.dto.BookDto;
-import com.harshit.database.domain.entities.BooksEntity;
+import com.harshit.database.domain.entities.BookEntity;
 import com.harshit.database.services.BookService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -80,7 +79,7 @@ public class BookControllerIntegrationTest {
 
     @Test
     public void testThatListBooksReturnBook() throws Exception {
-        BooksEntity book = TestDataUtil.CreateBookEntityTest(null);
+        BookEntity book = TestDataUtil.CreateBookEntityTest(null);
         bookService.createUpdateBook(book.getIsbn(), book);
 
         mockMvc.perform(
@@ -93,7 +92,7 @@ public class BookControllerIntegrationTest {
 
     @Test
     public void testThatBooksReturnsOneBook() throws Exception {
-        BooksEntity book = TestDataUtil.CreateBookEntityTest(null);
+        BookEntity book = TestDataUtil.CreateBookEntityTest(null);
         bookService.createUpdateBook(book.getIsbn(), book);
 
         mockMvc.perform(
@@ -110,8 +109,8 @@ public class BookControllerIntegrationTest {
 
     @Test
     public void testUpdateBookReturn200Ok() throws Exception {
-        BooksEntity booksEntity = TestDataUtil.CreateBookEntityTest(null);
-        BooksEntity savedBookEntity = bookService.createUpdateBook(booksEntity.getIsbn(), booksEntity);
+        BookEntity bookEntity = TestDataUtil.CreateBookEntityTest(null);
+        BookEntity savedBookEntity = bookService.createUpdateBook(bookEntity.getIsbn(), bookEntity);
 
         BookDto bookDto = TestDataUtil.CreateBookDtoTest(null);
         bookDto.setIsbn(savedBookEntity.getIsbn());
@@ -128,8 +127,8 @@ public class BookControllerIntegrationTest {
 
     @Test
     public void testUpdateBookReturnBook() throws Exception {
-        BooksEntity booksEntity = TestDataUtil.CreateBookEntityTest(null);
-        BooksEntity savedBookEntity = bookService.createUpdateBook(booksEntity.getIsbn(), booksEntity);
+        BookEntity bookEntity = TestDataUtil.CreateBookEntityTest(null);
+        BookEntity savedBookEntity = bookService.createUpdateBook(bookEntity.getIsbn(), bookEntity);
 
         BookDto bookDto = TestDataUtil.CreateBookDtoTest(null);
         bookDto.setIsbn(savedBookEntity.getIsbn());
@@ -151,8 +150,8 @@ public class BookControllerIntegrationTest {
     @Test
     public void testPartialUpdateBookReturns200() throws Exception{
 
-        BooksEntity booksEntity = TestDataUtil.CreateBookEntityTest(null);
-        BooksEntity savedBookEntity = bookService.createUpdateBook(booksEntity.getIsbn(), booksEntity);
+        BookEntity bookEntity = TestDataUtil.CreateBookEntityTest(null);
+        BookEntity savedBookEntity = bookService.createUpdateBook(bookEntity.getIsbn(), bookEntity);
 
 
         BookDto bookDto = TestDataUtil.CreateBookDtoTest(null);
@@ -173,8 +172,8 @@ public class BookControllerIntegrationTest {
     @Test
     public void testPartialUpdateBookReturnsUpdatedBook() throws Exception{
 
-        BooksEntity booksEntity = TestDataUtil.CreateBookEntityTest(null);
-        BooksEntity savedBookEntity = bookService.createUpdateBook(booksEntity.getIsbn(), booksEntity);
+        BookEntity bookEntity = TestDataUtil.CreateBookEntityTest(null);
+        BookEntity savedBookEntity = bookService.createUpdateBook(bookEntity.getIsbn(), bookEntity);
 
 
         BookDto bookDto = TestDataUtil.CreateBookDtoTest(null);
@@ -196,8 +195,8 @@ public class BookControllerIntegrationTest {
     @Test
     public void testThatDeleteBookReturns204NoContent() throws Exception {
 
-        BooksEntity booksEntity = TestDataUtil.CreateBookEntityTest(null);
-        BooksEntity savedBookEntity = bookService.createUpdateBook(booksEntity.getIsbn(), booksEntity);
+        BookEntity bookEntity = TestDataUtil.CreateBookEntityTest(null);
+        BookEntity savedBookEntity = bookService.createUpdateBook(bookEntity.getIsbn(), bookEntity);
 
         mockMvc.perform(
                 MockMvcRequestBuilders.delete("/books/" + savedBookEntity.getIsbn())

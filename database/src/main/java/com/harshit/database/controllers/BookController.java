@@ -1,35 +1,36 @@
 package com.harshit.database.controllers;
 
 import com.harshit.database.domain.dto.BookDto;
-import com.harshit.database.domain.entities.BooksEntity;
+import com.harshit.database.domain.entities.BookEntity;
 import com.harshit.database.mappers.Mapper;
 import com.harshit.database.services.BookService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @RestController
 public class BookController {
 
-    private Mapper<BooksEntity,BookDto> bookMapper;
+    private Mapper<BookEntity,BookDto> bookMapper;
     private BookService bookService;
 
-    public BookController(Mapper<BooksEntity, BookDto> bookMapper, BookService bookService) {
+    public BookController(Mapper<BookEntity, BookDto> bookMapper, BookService bookService) {
         this.bookMapper = bookMapper;
         this.bookService = bookService;
     }
 
     @PutMapping("/books/{isbn}")
-    public ResponseEntity<BookDto> createBook(@PathVariable("isbn") String isbn, @RequestBody BookDto bookDto){
-        BooksEntity booksEntity = bookMapper.mapFrom(bookDto);
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    public ResponseEntity<BookDto> createBook(@Valid @PathVariable("isbn") String isbn, @Valid @RequestBody BookDto bookDto){
+        BookEntity bookEntity = bookMapper.mapFrom(bookDto);
         boolean bookExists = bookService.bookExists(isbn);
-        BooksEntity savedBookEntity =  bookService.createUpdateBook(isbn,booksEntity);
+        BookEntity savedBookEntity =  bookService.createUpdateBook(isbn, bookEntity);
         BookDto savedBookDto = bookMapper.mapTo(savedBookEntity);
 
         if(bookExists){
@@ -40,25 +41,28 @@ public class BookController {
     }
 
     @PatchMapping("/books/{isbn}")
-    public ResponseEntity<BookDto> partialUpdateBook(@PathVariable("isbn") String isbn, @RequestBody BookDto bookDto){
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    public ResponseEntity<BookDto> partialUpdateBook(@Valid @PathVariable("isbn") String isbn,@Valid @RequestBody BookDto bookDto){
         if(!bookService.bookExists(isbn)){
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
 
-        BooksEntity booksEntity = bookMapper.mapFrom(bookDto);
-        BooksEntity updatedBookEntity = bookService.partialUpdate(isbn, booksEntity);
+        BookEntity bookEntity = bookMapper.mapFrom(bookDto);
+        BookEntity updatedBookEntity = bookService.partialUpdate(isbn, bookEntity);
         return new ResponseEntity<>(bookMapper.mapTo(updatedBookEntity), HttpStatus.OK);
     }
 
     @GetMapping("/books")
+    @PreAuthorize("hasAnyRole('ADMIN','USER')")
     public Page<BookDto> getAllBooks(Pageable pageable){
-        Page<BooksEntity> books = bookService.findAll(pageable);
+        Page<BookEntity> books = bookService.findAll(pageable);
         return books.map(bookMapper::mapTo);
     }
 
     @GetMapping("/books/{isbn}")
-    public ResponseEntity<BookDto> getOneBook(@PathVariable("isbn") String isbn){
-        Optional<BooksEntity> foundBook = bookService.findOne(isbn);
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public ResponseEntity<BookDto> getOneBook(@Valid @PathVariable("isbn") String isbn){
+        Optional<BookEntity> foundBook = bookService.findOne(isbn);
         return foundBook.map(booksEntity -> {
             BookDto bookDto = bookMapper.mapTo(booksEntity);
             return new ResponseEntity<>(bookDto,HttpStatus.OK);
@@ -66,7 +70,8 @@ public class BookController {
     }
 
     @DeleteMapping("/books/{isbn}")
-    public ResponseEntity deleteBook(@PathVariable("isbn") String isbn){
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    public ResponseEntity deleteBook(@Valid @PathVariable("isbn") String isbn){
 
         bookService.delete(isbn);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);

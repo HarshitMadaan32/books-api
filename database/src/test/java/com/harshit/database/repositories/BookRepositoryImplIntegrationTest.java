@@ -2,7 +2,7 @@ package com.harshit.database.repositories;
 
 import com.harshit.database.TestDataUtil;
 import com.harshit.database.domain.entities.AuthorEntity;
-import com.harshit.database.domain.entities.BooksEntity;
+import com.harshit.database.domain.entities.BookEntity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,10 +30,10 @@ public class BookRepositoryImplIntegrationTest {
     public void TestBookCanBeCreatedAndRecalled(){
         AuthorEntity authorEntity = TestDataUtil.createTestAuthorA();
 
-        BooksEntity book = TestDataUtil.CreateBookEntityTest(authorEntity);
+        BookEntity book = TestDataUtil.CreateBookEntityTest(authorEntity);
         underTest.save(book);
 
-        Optional<BooksEntity> result = underTest.findById(book.getIsbn());
+        Optional<BookEntity> result = underTest.findById(book.getIsbn());
 
         assertThat(result).isPresent();
 //        assertThat(result.get()).isEqualTo(book);
@@ -44,16 +44,16 @@ public class BookRepositoryImplIntegrationTest {
         AuthorEntity authorEntityA = TestDataUtil.createTestAuthorA();
 
 
-        BooksEntity bookA = TestDataUtil.CreateBookEntityTest(authorEntityA);
+        BookEntity bookA = TestDataUtil.CreateBookEntityTest(authorEntityA);
         underTest.save(bookA);
 
-        BooksEntity bookB = TestDataUtil.CreateBookTestB(authorEntityA);
+        BookEntity bookB = TestDataUtil.CreateBookTestB(authorEntityA);
         underTest.save(bookB);
 
-        BooksEntity bookC = TestDataUtil.CreateBookTestC(authorEntityA);
+        BookEntity bookC = TestDataUtil.CreateBookTestC(authorEntityA);
         underTest.save(bookC);
 
-        Iterable<BooksEntity> results = underTest.findAll();
+        Iterable<BookEntity> results = underTest.findAll();
 
         assertThat(results).hasSize(3);
 
@@ -63,13 +63,13 @@ public class BookRepositoryImplIntegrationTest {
     public void BookCanBeUpdated(){
         AuthorEntity authorEntity = TestDataUtil.createTestAuthorA();
 
-        BooksEntity bookA = TestDataUtil.CreateBookEntityTest(authorEntity);
+        BookEntity bookA = TestDataUtil.CreateBookEntityTest(authorEntity);
         underTest.save(bookA);
 
         bookA.setTitle("UPDATED");
 
        underTest.save(bookA);
-       Optional<BooksEntity> result = underTest.findById(bookA.getIsbn());
+       Optional<BookEntity> result = underTest.findById(bookA.getIsbn());
 
        assertThat(result).isPresent();
 //       assertThat(result.get()).isEqualTo(bookA);
@@ -79,12 +79,12 @@ public class BookRepositoryImplIntegrationTest {
         AuthorEntity authorEntity = TestDataUtil.createTestAuthorA();
 
 
-        BooksEntity bookA = TestDataUtil.CreateBookEntityTest(authorEntity);
+        BookEntity bookA = TestDataUtil.CreateBookEntityTest(authorEntity);
         underTest.save(bookA);
 
         underTest.deleteById(bookA.getIsbn());
 
-        Optional<BooksEntity> book = underTest.findById(bookA.getIsbn());
+        Optional<BookEntity> book = underTest.findById(bookA.getIsbn());
         assertThat(book).isEmpty();
     }
 }

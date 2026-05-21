@@ -4,8 +4,10 @@ import com.harshit.database.domain.dto.AuthorDto;
 import com.harshit.database.domain.entities.AuthorEntity;
 import com.harshit.database.mappers.Mapper;
 import com.harshit.database.services.AuthorService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,9 +17,9 @@ import java.util.stream.Collectors;
 @RestController
 public class AuthorController {
 
-    private AuthorService authorService;
+    private final AuthorService authorService;
 
-    private Mapper<AuthorEntity, AuthorDto> authorMapper;
+    private final Mapper<AuthorEntity, AuthorDto> authorMapper;
 
     public AuthorController(AuthorService authorService, Mapper<AuthorEntity, AuthorDto> authorMapper){
         this.authorService = authorService;
@@ -25,13 +27,15 @@ public class AuthorController {
     }
 
     @PostMapping(path = "/authors")
-    public ResponseEntity<AuthorDto> createAuthor(@RequestBody AuthorDto author){
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<AuthorDto> createAuthor(@Valid @RequestBody  AuthorDto author){
         AuthorEntity authorEntity = authorMapper.mapFrom(author);
         AuthorEntity savedAuthorEntity =  authorService.save(authorEntity);
         return new ResponseEntity<>(authorMapper.mapTo(savedAuthorEntity), HttpStatus.CREATED);
     }
 
     @GetMapping(path = "/authors")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public List<AuthorDto> listAuthors(){
         List<AuthorEntity> authors = authorService.findAll();
         return authors.stream()
@@ -39,27 +43,30 @@ public class AuthorController {
                 .collect(Collectors.toList());
     }
 
-    @GetMapping(path = "/authors/{id}")
-    public ResponseEntity<AuthorDto> getOneAuthor(@PathVariable("id") Long id){
-        Optional<AuthorEntity> foundAuthor = authorService.findOne(id);
-        return foundAuthor.map(authorEntity -> {
-            AuthorDto authorDto = authorMapper.mapTo(authorEntity);
-            return new ResponseEntity<>(authorDto,HttpStatus.OK);
-        }).orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
-
-    }
-    //BETTER
-//    @GetMapping("/authors/{id}")
-//    public ResponseEntity<AuthorDto> getOneAuthor(@PathVariable Long id) {
-//        return authorService.findOne(id)
-//                .map(authorMapper::mapTo)
-//                .map(dto -> ResponseEntity.ok(dto))
-//                .orElse(ResponseEntity.notFound().build());
+//    @GetMapping(path = "/authors/{id}")
+//    public ResponseEntity<AuthorDto> getOneAuthor(@PathVariable("id") Long id){
+//        Optional<AuthorEntity> foundAuthor = authorService.findOne(id);
+//        return foundAuthor.map(authorEntity -> {
+//            AuthorDto authorDto = authorMapper.mapTo(authorEntity);
+//            return new ResponseEntity<>(authorDto,HttpStatus.OK);
+//        }).orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
+//
 //    }
+
+    //BETTER
+    @GetMapping("/authors/{id}")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
+    public ResponseEntity<AuthorDto> getOneAuthor(@PathVariable("id") Long id) {
+        return authorService.findOne(id)
+                .map(authorMapper::mapTo)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
 
 
     @PutMapping(path = "/authors/{id}")
-    public ResponseEntity<AuthorDto> fullUpdateAuthor(@PathVariable("id") Long id, @RequestBody AuthorDto authorDto){
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<AuthorDto> fullUpdateAuthor(@PathVariable("id") Long id, @Valid @RequestBody AuthorDto authorDto){
         if(!authorService.exists(id)){
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
@@ -74,7 +81,8 @@ public class AuthorController {
     }
 
     @PatchMapping(path =  "/authors/{id}")
-    public ResponseEntity<AuthorDto> partialUpdate(@PathVariable("id") Long id, @RequestBody AuthorDto authorDto){
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<AuthorDto> partialUpdate(@PathVariable("id") Long id, @Valid @RequestBody AuthorDto authorDto){
         if(!authorService.exists(id)){
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
@@ -88,6 +96,7 @@ public class AuthorController {
     }
 
     @DeleteMapping(path = "/authors/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity deleteAuthor(@PathVariable("id") Long id){
         authorService.delete(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);

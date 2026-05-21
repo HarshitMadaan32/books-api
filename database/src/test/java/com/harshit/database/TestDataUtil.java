@@ -3,7 +3,7 @@ package com.harshit.database;
 import com.harshit.database.domain.dto.AuthorDto;
 import com.harshit.database.domain.dto.BookDto;
 import com.harshit.database.domain.entities.AuthorEntity;
-import com.harshit.database.domain.entities.BooksEntity;
+import com.harshit.database.domain.entities.BookEntity;
 
 
 public final class TestDataUtil {
@@ -39,8 +39,8 @@ public final class TestDataUtil {
                 .build();
     }
 
-    public static BooksEntity CreateBookEntityTest(AuthorEntity authorEntity) {
-        return BooksEntity.builder()
+    public static BookEntity CreateBookEntityTest(AuthorEntity authorEntity) {
+        return BookEntity.builder()
                 .isbn("101")
                 .title("Olive")
                 .authorEntity(authorEntity)
@@ -55,8 +55,8 @@ public final class TestDataUtil {
                 .build();
     }
 
-    public static BooksEntity CreateBookTestB(AuthorEntity authorEntity) {
-        return BooksEntity.builder()
+    public static BookEntity CreateBookTestB(AuthorEntity authorEntity) {
+        return BookEntity.builder()
                 .isbn("102")
                 .title("Jopp")
                 .authorEntity(authorEntity)
@@ -64,8 +64,8 @@ public final class TestDataUtil {
 
     }
 
-    public static BooksEntity CreateBookTestC(AuthorEntity authorEntity) {
-        return BooksEntity.builder()
+    public static BookEntity CreateBookTestC(AuthorEntity authorEntity) {
+        return BookEntity.builder()
                 .isbn("103")
                 .title("Peace")
                 .authorEntity(authorEntity)

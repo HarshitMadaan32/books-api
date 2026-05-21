@@ -1,13 +1,13 @@
 package com.harshit.database.mappers.impl;
 
 import com.harshit.database.domain.dto.BookDto;
-import com.harshit.database.domain.entities.BooksEntity;
+import com.harshit.database.domain.entities.BookEntity;
 import com.harshit.database.mappers.Mapper;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 @Component
-public class BookMapperImpl implements Mapper<BooksEntity, BookDto> {
+public class BookMapperImpl implements Mapper<BookEntity, BookDto> {
 
     private ModelMapper modelMapper;
 
@@ -16,12 +16,12 @@ public class BookMapperImpl implements Mapper<BooksEntity, BookDto> {
     }
 
     @Override
-    public BookDto mapTo(BooksEntity booksEntity) {
-        return modelMapper.map(booksEntity, BookDto.class);
+    public BookDto mapTo(BookEntity bookEntity) {
+        return modelMapper.map(bookEntity, BookDto.class);
     }
 
     @Override
-    public BooksEntity mapFrom(BookDto bookDto) {
-        return modelMapper.map(bookDto, BooksEntity.class);
+    public BookEntity mapFrom(BookDto bookDto) {
+        return modelMapper.map(bookDto, BookEntity.class);
     }
 }

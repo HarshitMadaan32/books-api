@@ -53,3 +53,5 @@ tmp/
 
 # Docker (optional)
 docker-compose.override.yml
+
+.env

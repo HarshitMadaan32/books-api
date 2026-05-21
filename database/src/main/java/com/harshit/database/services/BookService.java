@@ -1,6 +1,6 @@
 package com.harshit.database.services;
 
-import com.harshit.database.domain.entities.BooksEntity;
+import com.harshit.database.domain.entities.BookEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -8,17 +8,17 @@ import java.util.List;
 import java.util.Optional;
 
 public interface BookService {
-    BooksEntity createUpdateBook(String isbn, BooksEntity book);
+    BookEntity createUpdateBook(String isbn, BookEntity book);
 
-    List<BooksEntity> findAll();
+    List<BookEntity> findAll();
 
-    Page<BooksEntity> findAll(Pageable pageable);
+    Page<BookEntity> findAll(Pageable pageable);
 
-    Optional<BooksEntity> findOne(String isbn);
+    Optional<BookEntity> findOne(String isbn);
 
     boolean bookExists(String isbn);
 
-    BooksEntity partialUpdate(String isbn, BooksEntity booksEntity);
+    BookEntity partialUpdate(String isbn, BookEntity bookEntity);
 
     void delete(String isbn);
 }
